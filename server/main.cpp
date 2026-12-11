@@ -1,4 +1,0 @@
-/*
- * receive()
- * send() ; echo
- */

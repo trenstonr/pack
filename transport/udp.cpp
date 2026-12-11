@@ -21,6 +21,7 @@ sockaddr_in make_addr(const char* ipv4, const char* port) {
 		error("Invalid ipv4 address");
 	return sa;
 }
+
 Transport::Transport(const sockaddr_in& local, const sockaddr_in& peer) {
 	if ((fd_ = socket(AF_INET, SOCK_DGRAM, 0)) < 0)
 		error("socket");
@@ -38,5 +39,4 @@ ssize_t Transport::tx(const char* buf, size_t len) {
 
 ssize_t Transport::rx(char* buf, size_t cap) {
 	return recv(fd_, buf, cap, 0);		
-}
 }
