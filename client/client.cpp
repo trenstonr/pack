@@ -16,6 +16,15 @@
 
 #define CYCLES 1000u
 
+void verify_server_connection(Transport& transport) {
+	uint32_t x = 1234567890;
+	std::cout << x << '\n';
+	char buf[8] = {};
+	std::memcpy(&buf, &x, sizeof x);
+	transport.tx(buf, sizeof buf);
+	// print on server side just to verify
+}
+
 std::vector<double> ping_pong(Transport& transport, uint64_t iterations) {
 	std::vector<double> latencies(CYCLES);
 	char buf[8] = {};
@@ -46,6 +55,15 @@ std::vector<double> ping_pong(Transport& transport, uint64_t iterations) {
 	return latencies;
 }
 
+void print_latencies(std::vector<double>& latencies, uint64_t iterations) {
+	for (uint64_t i = 0; i < iterations; ++i) {
+		std::cout << std::setw(6) << i << ": ";
+		if (latencies[i] < 0)
+			std::cout << static_cast<int>(latencies[i]) << '\n';
+		else
+			std::cout << std::fixed << std::setprecision(10) << latencies[i] << '\n';
+	}	
+}
 
 // argv: local_addr, local_port, peer_addr, peer_port
 int main(int argc, char* argv[]) {
@@ -55,16 +73,10 @@ int main(int argc, char* argv[]) {
 	}
 
 	Transport transport = Transport(make_addr(argv[1], argv[2]), make_addr(argv[3], argv[4]));
-	
-	auto latencies = ping_pong(transport, CYCLES);
+	verify_server_connection(transport);
 
-	for (uint64_t i = 0; i < CYCLES; ++i) {
-		std::cout << std::setw(6) << i << ": ";
-		if (latencies[i] < 0)
-			std::cout << static_cast<int>(latencies[i]) << '\n';
-		else
-			std::cout << std::fixed << std::setprecision(10) << latencies[i] << '\n';
-	}	
+	auto latencies = ping_pong(transport, CYCLES);
+	print_latencies(latencies, CYCLES);
 
 	return 0;
 }
