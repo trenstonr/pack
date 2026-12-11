@@ -14,7 +14,7 @@
 #include <cstring>
 #include <unistd.h>
 
-#define CYCLES 1000u
+#define CYCLES 1'000'000U
 
 void verify_server_connection(Transport& transport) {
 	uint32_t x = 1234567890;
